@@ -206,13 +206,6 @@ fi
 
 msg "testing the build process inside $container ..."
 container_exec_command "$container" "\
-# fixes for debian 6 (squeeze)
-[ -r /etc/debian_version ] &&
-case \"\$(cat /etc/debian_version 2>/dev/null)\" in
-   6.*) sed -i 's,httpredir,archive,g;
-                /squeeze-updates/d;' /etc/apt/sources.list ;;
-esac
-
 # install the build prereqs
 $pck_install $pcks_dev || exit 1
 

@@ -39,7 +39,7 @@ TARGETS_ALPINE = \
 alpine-latest: alpine-3.25
 
 TARGETS_CENTOS_STREAM = \
-	centos-stream-8 centos-stream-9
+	centos-stream-9
 centos-stream-latest: centos-stream-9
 
 TARGETS_DEBIAN = \
