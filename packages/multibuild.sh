@@ -174,7 +174,8 @@ build-essential bzip2 debhelper devscripts fakeroot gcc make pkg-config xz-utils
    fedora-*)
       pck_format="rpm"
       pck_install="dnf install -y"
-      pck_dist=".fc${os:7:2}"
+      # os is "fedora-<version>" (e.g. fedora-45)
+      pck_dist=".fc${os#fedora-}"
       pcks_dev="bzip2 make gcc libcurl-devel libvarlink-devel xz rpm-build util-linux"
       have_libcurl="1"
       have_libvarlink="1" ;;
