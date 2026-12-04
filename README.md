@@ -126,20 +126,20 @@ The `.apk`, `.rpm` and `.deb` packages for Alpine, CentOS/RHEL, Debian, and Fedo
 
 Command              | Distribution
 -------------------- | ------------
-Alpine 3.21          | `make -C packages alpine-3.21`
-Alpine 3.22          | `make -C packages alpine-3.22`
 Alpine 3.23          | `make -C packages alpine-3.23`
+Alpine 3.24          | `make -C packages alpine-3.24`
+Alpine 3.25          | `make -C packages alpine-3.25`
 CentOS Stream 8      | `make -C packages centos-stream-8`
 CentOS Stream 9      | `make -C packages centos-stream-9`
 Debian 11 (Bullseye) | `make -C packages debian-bullseye`
 Debian 12 (Bookworm) | `make -C packages debian-bookworm`
 Debian 13 (Trixie)   | `make -C packages debian-trixie`
-Fedora 41            | `make -C packages fedora-41`
-Fedora 42            | `make -C packages fedora-42`
 Fedora 43            | `make -C packages fedora-43`
+Fedora 44            | `make -C packages fedora-44`
+Fedora 45            | `make -C packages fedora-45`
 Fedora Rawhide       | `make -C packages fedora-rawhide`
-Rocky Linux 8        | `make -C packages rockylinux-8`
 Rocky Linux 9        | `make -C packages rockylinux-9`
+Rocky Linux 10       | `make -C packages rockylinux-10`
 
 in the root source folder.
 The building process requires the _Docker_ software containerization platform running on your system, and an internet connection to download the Docker images of the operating systems you want to build the packages for.

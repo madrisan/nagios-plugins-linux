@@ -171,7 +171,10 @@ build-essential bzip2 debhelper devscripts fakeroot gcc make pkg-config xz-utils
    rockylinux-*)
       pck_format="rpm"
       pck_install="dnf install -y"
-      pck_dist=".el${os:11:1}"
+      # os is "rockylinux-<major>.<minor>" (e.g. rockylinux-10.0): keep
+      # the whole major version, that can have more than one digit
+      os_version="${os#rockylinux-}"
+      pck_dist=".el${os_version%%.*}"
       pcks_dev="bzip2 make gcc libcurl-devel xz rpm-build util-linux"
       have_libcurl="1"
       have_libvarlink="0" ;;
