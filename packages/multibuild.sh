@@ -158,7 +158,9 @@ case "$os" in
    centos-*)
       pck_format="rpm"
       pck_install="yum install -y"
-      pck_dist=".elr"
+      # os is "centos-<major>" (e.g. centos-9) for CentOS Stream
+      os_version="${os#centos-}"
+      pck_dist=".el${os_version%%.*}"
       pcks_dev="bzip2 make gcc libcurl-devel rpm-build util-linux xz"
       have_libcurl="1"
       have_libvarlink="0"
