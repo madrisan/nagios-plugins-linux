@@ -1,6 +1,6 @@
 #!/bin/bash
 # Multi-platform build system
-# Copyright (C) 2016-2026 Davide Madrisan <davide.madrisan@gmail.com>
+# Copyright (C) 2016-2026 Davide Madrisan <d.madrisan@proton.me>
 
 PROGNAME="${0##*/}"
 PROGPATH="${0%/*}"
@@ -34,11 +34,11 @@ Where:
    -u|--uid    : user ID of the user 'developer' used for building the software
 
 Supported distributions:
-   Alpine Linux 21-23
+   Alpine Linux 21-25
    CentOS Stream 8, 9
    Debian 11-13
-   Fedora 41-43/rawhide
-   Rocky Linux 8, 9
+   Fedora 41-45/rawhide
+   Rocky Linux 8, 9, 10
 
 Example:
        $0 -s $PROGPATH/../../nagios-plugins-linux:/shared:rw \\
@@ -53,7 +53,7 @@ __EOF
 help () {
    cat <<__EOF
 $PROGNAME v$REVISION - containerized software build checker
-Copyright (C) 2016-2026 Davide Madrisan <davide.madrisan@gmail.com>
+Copyright (C) 2016-2026 Davide Madrisan <d.madrisan@proton.me>
 
 __EOF
 
