@@ -1,6 +1,6 @@
 ## Process this file with automake to produce Makefile.in
 
-## Copyright (c) 2016-2025 Davide Madrisan <davide.madrisan@gmail.com>
+## Copyright (c) 2016-2026 Davide Madrisan <d.madrisan@proton.me>
 ##
 ## This program is free software: you can redistribute it and/or modify
 ## it under the terms of the GNU General Public License as published by
@@ -33,10 +33,10 @@ MULTIBUILD_OPTS = \
 	--pckver $(PACKAGE_VERSION)
 
 TARGETS_ALPINE = \
-	alpine-3.21 \
-	alpine-3.22 \
-	alpine-3.23
-alpine-latest: alpine-3.23
+	alpine-3.23 \
+	alpine-3.24 \
+	alpine-3.25
+alpine-latest: alpine-3.25
 
 TARGETS_CENTOS_STREAM = \
 	centos-stream-8 centos-stream-9
@@ -50,14 +50,14 @@ debian-13: debian-trixie
 debian-latest: debian-trixie
 
 TARGETS_FEDORA = \
-	fedora-41 fedora-42 fedora-43 \
+	fedora-43 fedora-44 fedora-45 \
 	fedora-rawhide
-fedora-latest: fedora-43
+fedora-latest: fedora-45
 
 TARGETS_ROCKY = \
-	rockylinux-8 \
-	rockylinux-9
-rockylinux-latest: rockylinux-9
+	rockylinux-9 \
+	rockylinux-10
+rockylinux-latest: rockylinux-10
 
 .PHONY: specfile
 specfile:

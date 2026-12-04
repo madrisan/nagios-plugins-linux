@@ -16,15 +16,15 @@ jobs:
       fail-fast: false
       matrix:
         container:
-          - 'alpine:3.22'
-          - 'alpine:3.23'
+          - 'alpine:3.24'
+          - 'alpine:3.25'
           - 'debian:12'
           - 'debian:13'
-          - 'fedora:42'
-          - 'fedora:43'
+          - 'fedora:44'
+          - 'fedora:45'
           - 'gentoo/stage3:latest'
-          - 'ubuntu:22.04'
           - 'ubuntu:24.04'
+          - 'ubuntu:26.04'
 
     steps:
       - uses: actions/checkout@v2

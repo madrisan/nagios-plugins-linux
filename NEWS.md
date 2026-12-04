@@ -8,6 +8,23 @@
  * `check_readonlyfs`: fix a use-after-free when more than one read-only
    filesystem is found.
 
+##### Package creation
+
+ * Fix the package suffix of Rocky Linux 10 (`.el1` instead of `.el10`).
+
+#### ENHANCEMENTS
+
+##### Package creation
+
+ * Add Linux Alpine 3.24, 3.25 and drop version 3.21, 3.22
+ * Add Fedora 44, 45 and drop Fedora 41, 42
+ * Add Rocky Linux 10, drop Rocky Linux 8
+
+##### Test framework
+
+ * GitHub workflows: test the build on Alpine 3.24, 3.25, Fedora 44, 45,
+   and Ubuntu 26.04; drop Alpine 3.22, 3.23, Fedora 42, 43, and Ubuntu 22.04.
+
 ## Version 35
 ### Jan 3rd, 2026
 
