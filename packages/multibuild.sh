@@ -256,7 +256,7 @@ if [ \"'$pck_format'\" = apk ]; then
 
    if [ \"'$targetdir'\" ]; then
       msg \"copying the apk packages to the target folder ...\"
-      cp -p ../packages/developer/$(arch)/*.apk $targetdir || exit 1
+      cp -p ../packages/developer/\$(arch)/*.apk $targetdir || exit 1
    fi
 elif [ \"'$pck_format'\" = rpm ] && [ \"'$specfile'\" ]; then
    mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
