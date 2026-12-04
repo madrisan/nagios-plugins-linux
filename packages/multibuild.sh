@@ -34,11 +34,9 @@ Where:
    -u|--uid    : user ID of the user 'developer' used for building the software
 
 Supported distributions:
-   Alpine Linux 21-25
-   CentOS Stream 8, 9
-   Debian 11-13
-   Fedora 41-45/rawhide
-   Rocky Linux 8, 9, 10
+   Alpine Linux, CentOS Stream, Debian, Fedora, Rocky Linux
+   (the versions packages are built for are the TARGETS_* lists
+    in packages/Makefile.am)
 
 Example:
        $0 -s $PROGPATH/../../nagios-plugins-linux:/shared:rw \\
