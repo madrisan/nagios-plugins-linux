@@ -132,6 +132,16 @@ container="$(container_create --random-name --os "$usr_os" \
                 --disk "$shared_disk_host:$shared_disk_container")" ||
    die "failed to create a new container with os $usr_os"
 
+# remove the container whenever the script exits, including when a later
+# step dies or the user interrupts the build
+cleanup () {
+   msg "removing the temporary container ..."
+   container_remove "$container"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 container_start "$container"
 
 ipaddr="$(container_property --ipaddr "$container")"
@@ -293,9 +303,6 @@ elif [ \"'$pck_format'\" = deb ]; then
 fi
 '"
 build_status=$?
-
-msg "removing the temporary container ..."
-container_remove "$container"
 
 [ "$build_status" -eq 0 ] ||
    die "the build failed inside $container (exit status: $build_status)"
