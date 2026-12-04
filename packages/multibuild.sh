@@ -204,7 +204,7 @@ case \"\$(cat /etc/debian_version 2>/dev/null)\" in
 esac
 
 # install the build prereqs
-$pck_install $pcks_dev
+$pck_install $pcks_dev || exit 1
 
 # create a non-root user for building the software (developer) ...
 case $os in
@@ -241,12 +241,12 @@ if [ \"'$pck_format'\" = apk ]; then
 
    msg \"creating the apk packages ...\"
    cd ~/${pckname}
-   abuild checksum
-   abuild
+   abuild checksum || exit 1
+   abuild || exit 1
 
    if [ \"'$targetdir'\" ]; then
       msg \"copying the apk packages to the target folder ...\"
-      cp -p ../packages/developer/$(arch)/*.apk $targetdir
+      cp -p ../packages/developer/$(arch)/*.apk $targetdir || exit 1
    fi
 elif [ \"'$pck_format'\" = rpm ] && [ \"'$specfile'\" ]; then
    mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
@@ -260,14 +260,14 @@ elif [ \"'$pck_format'\" = rpm ] && [ \"'$specfile'\" ]; then
       --define=\"_topdir \$HOME/rpmbuild\" \
       --define=\"have_libcurl $have_libcurl\" \
       --define=\"have_libvarlink $have_libvarlink\" \
-      -ba ${pckname}.spec
+      -ba ${pckname}.spec || exit 1
 
    msg \"testing the installation of the rpm packages ...\"
    rpm --test -hiv ../RPMS/*/*.rpm || exit 1
 
    if [ \"'$targetdir'\" ]; then
       msg \"copying the rpm packages to the target folder ...\"
-      cp -p ../SRPMS/*.src.rpm ../RPMS/*/*.rpm $targetdir
+      cp -p ../SRPMS/*.src.rpm ../RPMS/*/*.rpm $targetdir || exit 1
    fi
    popd &>/dev/null
 elif [ \"'$pck_format'\" = deb ]; then
@@ -288,10 +288,15 @@ elif [ \"'$pck_format'\" = deb ]; then
 
    if [ \"'$targetdir'\" ]; then
       msg \"copying the debian packages to the target folder ...\"
-      cp -p ../*.{changes,deb,dsc,orig.tar.*} $targetdir
+      cp -p ../*.{changes,deb,dsc,orig.tar.*} $targetdir || exit 1
    fi
 fi
 '"
+build_status=$?
 
 msg "removing the temporary container ..."
 container_remove "$container"
+
+[ "$build_status" -eq 0 ] ||
+   die "the build failed inside $container (exit status: $build_status)"
+msg "the build completed successfully"
