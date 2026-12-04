@@ -27,6 +27,8 @@
  * Add Rocky Linux 10, drop Rocky Linux 8
  * Drop CentOS Stream 8 (end of life).
  * `multibuild.sh`: update the help message and the usage examples.
+ * `multibuild.sh`: drop the `docker-shell-helpers` submodule and call
+   `docker` directly; detect the distribution from `/etc/os-release`.
 
 ##### Test framework
 

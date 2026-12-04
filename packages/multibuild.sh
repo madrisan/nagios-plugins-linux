@@ -10,11 +10,10 @@ die () { echo -e "$PROGNAME: error: $1" 1>&2; exit 1; }
 msg () { echo "*** info: $1"; }
 msg_debug () { echo "*** debug: $1"; }
 
-docker_helpers="$PROGPATH/docker-shell-helpers/docker-shell-helpers.sh"
+docker=(sudo docker)
 
-[ -r "$docker_helpers" ] || die "no such file: $docker_helpers"
-# shellcheck source=/dev/null
-. "$docker_helpers"
+# run a command (or a sequence of commands) inside the build container
+container_exec () { "${docker[@]}" exec -i "$container" /bin/sh -c "$1"; }
 
 usage () {
    cat <<__EOF
@@ -122,48 +121,52 @@ if [ "$usr_targetdir" ]; then
    esac
 fi
 
-msg "instantiating a new container based on $usr_os ..."
-msg_debug "\
-executing: container_create --random-name --os $usr_os \
---disk $shared_disk_host:$shared_disk_container"
-container="$(container_create --random-name --os "$usr_os" \
-                --disk "$shared_disk_host:$shared_disk_container")" ||
+# a unique container name, e.g. fedora_45_Xq3_kd8Z
+container="${usr_os//[:\/]/_}_$(tr -dc _A-Za-z0-9 </dev/urandom | head -c8)"
+
+msg "instantiating the container $container based on $usr_os ..."
+# "run -d" also starts the container: -t keeps its shell waiting for commands
+"${docker[@]}" run -itd --name "$container" \
+   -v "$shared_disk_host:$shared_disk_container" "$usr_os" /bin/sh >/dev/null ||
    die "failed to create a new container with os $usr_os"
 
 # remove the container whenever the script exits, including when a later
 # step dies or the user interrupts the build
 cleanup () {
    msg "removing the temporary container ..."
-   container_remove "$container"
+   "${docker[@]}" rm -f "$container" >/dev/null
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-container_start "$container"
+ipaddr="$("${docker[@]}" inspect \
+   --format '{{ .NetworkSettings.IPAddress }}' "$container")"
 
-ipaddr="$(container_property --ipaddr "$container")"
-os="$(container_property --os "$container")"
+# all the supported distributions provide /etc/os-release, for instance:
+# "alpine 3.25.0", "centos 9", "debian 13", "fedora 45", "rocky 10.0"
+os_release="$(container_exec '. /etc/os-release && echo "$ID $VERSION_ID"')" ||
+   die "cannot read /etc/os-release in $container"
+read -r os_id os_version <<< "$os_release"
+os="$os_id-$os_version"
 
-case "$os" in
-   alpine-*)
+case "$os_id" in
+   alpine)
       pck_format="apk"
       pck_install="apk add"
       pcks_dev="alpine-sdk autoconf automake bzip2 curl-dev libtool linux-headers m4 xz"
       have_libcurl="1"
       have_libvarlink="0"
    ;;
-   centos-*)
+   centos)
       pck_format="rpm"
       pck_install="yum install -y"
-      # os is "centos-<major>" (e.g. centos-9) for CentOS Stream
-      os_version="${os#centos-}"
       pck_dist=".el${os_version%%.*}"
       pcks_dev="bzip2 make gcc libcurl-devel rpm-build util-linux xz"
       have_libcurl="1"
       have_libvarlink="0"
    ;;
-   debian-*)
+   debian)
       pck_format="deb"
       pck_install="\
 export DEBIAN_FRONTEND=noninteractive;
@@ -171,20 +174,17 @@ apt-get update && apt-get -y --no-install-recommends install"
       pcks_dev="\
 build-essential bzip2 debhelper devscripts fakeroot gcc make pkg-config xz-utils"
       pcks_dev="$pcks_dev libcurl4-gnutls-dev" ;;
-   fedora-*)
+   fedora)
       pck_format="rpm"
       pck_install="dnf install -y"
-      # os is "fedora-<version>" (e.g. fedora-45)
-      pck_dist=".fc${os#fedora-}"
+      pck_dist=".fc${os_version}"
       pcks_dev="bzip2 make gcc libcurl-devel libvarlink-devel xz rpm-build util-linux"
       have_libcurl="1"
       have_libvarlink="1" ;;
-   rockylinux-*)
+   rocky)
       pck_format="rpm"
       pck_install="dnf install -y"
-      # os is "rockylinux-<major>.<minor>" (e.g. rockylinux-10.0): keep
-      # the whole major version, that can have more than one digit
-      os_version="${os#rockylinux-}"
+      # keep the major version only (10.0 -> el10)
       pck_dist=".el${os_version%%.*}"
       pcks_dev="bzip2 make gcc libcurl-devel xz rpm-build util-linux"
       have_libcurl="1"
@@ -206,7 +206,7 @@ else
 fi
 
 msg "testing the build process inside $container ..."
-container_exec_command "$container" "\
+container_exec "\
 # install the build prereqs
 $pck_install $pcks_dev || exit 1
 
