@@ -25,7 +25,7 @@ Usage: $PROGNAME -o <os> -s <shared> [-d <distro>] [--spec <file>] \
 
 Where:
    -d|--distro : distribution name (default: no distribution set)
-   -o|--os     : distribution (example: centos:centos6)
+   -o|--os     : distribution (example: fedora:45)
    -s|--shared : shared folder that will be mounted on the docker instance
       --spec   : the specfile to be used for building the rpm packages
    -t|--target : the directory where to copy the rpm packages
@@ -38,12 +38,12 @@ Supported distributions:
    (the versions packages are built for are the TARGETS_* lists
     in packages/Makefile.am)
 
-Example:
-       $0 -s $PROGPATH/../../nagios-plugins-linux:/shared:rw \\
+Examples (from the packages folder, as "make -C packages <target>" does):
+       $0 -s ..:/shared:rw \\
           --spec specs/nagios-plugins-linux.spec \\
-          -t pcks -d mamba -g 100 -u 1000 -o centos:latest
-       $0 -s $PROGPATH/../../nagios-plugins-linux:/shared:rw \\
-          -t pcks -d mamba -v 20 -o debian:jessie
+          -t pcks/fedora-45 -g \$(id -g) -u \$(id -u) -v 35 -o fedora:45
+       $0 -s ..:/shared:rw \\
+          -t pcks/debian-trixie -g \$(id -g) -u \$(id -u) -v 35 -o debian:trixie-slim
 
 __EOF
 }
