@@ -221,8 +221,13 @@ $pck_install $pcks_dev || exit 1
 # create a non-root user for building the software (developer) ...
 case $os in
    alpine-*)
-      addgroup -g 1000 developers
-      adduser -D -G developers -u 1000 -s /bin/sh developer
+      # reuse the group having this gid, if any (e.g. users, gid 100)
+      group=
+      while IFS=: read -r name _ gid _; do
+         [ \"\$gid\" = $usr_gid ] && { group=\$name; break; }
+      done < /etc/group
+      [ \"\$group\" ] || { addgroup -g $usr_gid developers; group=developers; }
+      adduser -D -G \"\$group\" -u $usr_uid -s /bin/sh developer
       addgroup developer abuild
       #abuild-keygen -a -i -n
    ;;
