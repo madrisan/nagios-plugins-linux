@@ -1,6 +1,6 @@
 #!/bin/bash
 # Multi-platform build system
-# Copyright (C) 2016-2026 Davide Madrisan <davide.madrisan@gmail.com>
+# Copyright (C) 2016-2026 Davide Madrisan <d.madrisan@proton.me>
 
 PROGNAME="${0##*/}"
 PROGPATH="${0%/*}"
@@ -25,7 +25,7 @@ Usage: $PROGNAME -o <os> -s <shared> [-d <distro>] [--spec <file>] \
 
 Where:
    -d|--distro : distribution name (default: no distribution set)
-   -o|--os     : distribution (example: centos:centos6)
+   -o|--os     : distribution (example: fedora:45)
    -s|--shared : shared folder that will be mounted on the docker instance
       --spec   : the specfile to be used for building the rpm packages
    -t|--target : the directory where to copy the rpm packages
@@ -34,18 +34,16 @@ Where:
    -u|--uid    : user ID of the user 'developer' used for building the software
 
 Supported distributions:
-   Alpine Linux 21-23
-   CentOS Stream 8, 9
-   Debian 11-13
-   Fedora 41-43/rawhide
-   Rocky Linux 8, 9
+   Alpine Linux, CentOS Stream, Debian, Fedora, Rocky Linux
+   (the versions packages are built for are the TARGETS_* lists
+    in packages/Makefile.am)
 
-Example:
-       $0 -s $PROGPATH/../../nagios-plugins-linux:/shared:rw \\
+Examples (from the packages folder, as "make -C packages <target>" does):
+       $0 -s ..:/shared:rw \\
           --spec specs/nagios-plugins-linux.spec \\
-          -t pcks -d mamba -g 100 -u 1000 -o centos:latest
-       $0 -s $PROGPATH/../../nagios-plugins-linux:/shared:rw \\
-          -t pcks -d mamba -v 20 -o debian:jessie
+          -t pcks/fedora-45 -g \$(id -g) -u \$(id -u) -v 35 -o fedora:45
+       $0 -s ..:/shared:rw \\
+          -t pcks/debian-trixie -g \$(id -g) -u \$(id -u) -v 35 -o debian:trixie-slim
 
 __EOF
 }
@@ -53,7 +51,7 @@ __EOF
 help () {
    cat <<__EOF
 $PROGNAME v$REVISION - containerized software build checker
-Copyright (C) 2016-2026 Davide Madrisan <davide.madrisan@gmail.com>
+Copyright (C) 2016-2026 Davide Madrisan <d.madrisan@proton.me>
 
 __EOF
 
@@ -132,6 +130,16 @@ container="$(container_create --random-name --os "$usr_os" \
                 --disk "$shared_disk_host:$shared_disk_container")" ||
    die "failed to create a new container with os $usr_os"
 
+# remove the container whenever the script exits, including when a later
+# step dies or the user interrupts the build
+cleanup () {
+   msg "removing the temporary container ..."
+   container_remove "$container"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 container_start "$container"
 
 ipaddr="$(container_property --ipaddr "$container")"
@@ -148,7 +156,9 @@ case "$os" in
    centos-*)
       pck_format="rpm"
       pck_install="yum install -y"
-      pck_dist=".elr"
+      # os is "centos-<major>" (e.g. centos-9) for CentOS Stream
+      os_version="${os#centos-}"
+      pck_dist=".el${os_version%%.*}"
       pcks_dev="bzip2 make gcc libcurl-devel rpm-build util-linux xz"
       have_libcurl="1"
       have_libvarlink="0"
@@ -164,7 +174,8 @@ build-essential bzip2 debhelper devscripts fakeroot gcc make pkg-config xz-utils
    fedora-*)
       pck_format="rpm"
       pck_install="dnf install -y"
-      pck_dist=".fc${os:7:2}"
+      # os is "fedora-<version>" (e.g. fedora-45)
+      pck_dist=".fc${os#fedora-}"
       pcks_dev="bzip2 make gcc libcurl-devel libvarlink-devel xz rpm-build util-linux"
       have_libcurl="1"
       have_libvarlink="1" ;;
@@ -196,21 +207,19 @@ fi
 
 msg "testing the build process inside $container ..."
 container_exec_command "$container" "\
-# fixes for debian 6 (squeeze)
-[ -r /etc/debian_version ] &&
-case \"\$(cat /etc/debian_version 2>/dev/null)\" in
-   6.*) sed -i 's,httpredir,archive,g;
-                /squeeze-updates/d;' /etc/apt/sources.list ;;
-esac
-
 # install the build prereqs
-$pck_install $pcks_dev
+$pck_install $pcks_dev || exit 1
 
 # create a non-root user for building the software (developer) ...
 case $os in
    alpine-*)
-      addgroup -g 1000 developers
-      adduser -D -G developers -u 1000 -s /bin/sh developer
+      # reuse the group having this gid, if any (e.g. users, gid 100)
+      group=
+      while IFS=: read -r name _ gid _; do
+         [ \"\$gid\" = $usr_gid ] && { group=\$name; break; }
+      done < /etc/group
+      [ \"\$group\" ] || { addgroup -g $usr_gid developers; group=developers; }
+      adduser -D -G \"\$group\" -u $usr_uid -s /bin/sh developer
       addgroup developer abuild
       #abuild-keygen -a -i -n
    ;;
@@ -241,12 +250,12 @@ if [ \"'$pck_format'\" = apk ]; then
 
    msg \"creating the apk packages ...\"
    cd ~/${pckname}
-   abuild checksum
-   abuild
+   abuild checksum || exit 1
+   abuild || exit 1
 
    if [ \"'$targetdir'\" ]; then
       msg \"copying the apk packages to the target folder ...\"
-      cp -p ../packages/developer/$(arch)/*.apk $targetdir
+      cp -p ../packages/developer/\$(arch)/*.apk $targetdir || exit 1
    fi
 elif [ \"'$pck_format'\" = rpm ] && [ \"'$specfile'\" ]; then
    mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
@@ -260,14 +269,14 @@ elif [ \"'$pck_format'\" = rpm ] && [ \"'$specfile'\" ]; then
       --define=\"_topdir \$HOME/rpmbuild\" \
       --define=\"have_libcurl $have_libcurl\" \
       --define=\"have_libvarlink $have_libvarlink\" \
-      -ba ${pckname}.spec
+      -ba ${pckname}.spec || exit 1
 
    msg \"testing the installation of the rpm packages ...\"
    rpm --test -hiv ../RPMS/*/*.rpm || exit 1
 
    if [ \"'$targetdir'\" ]; then
       msg \"copying the rpm packages to the target folder ...\"
-      cp -p ../SRPMS/*.src.rpm ../RPMS/*/*.rpm $targetdir
+      cp -p ../SRPMS/*.src.rpm ../RPMS/*/*.rpm $targetdir || exit 1
    fi
    popd &>/dev/null
 elif [ \"'$pck_format'\" = deb ]; then
@@ -288,10 +297,12 @@ elif [ \"'$pck_format'\" = deb ]; then
 
    if [ \"'$targetdir'\" ]; then
       msg \"copying the debian packages to the target folder ...\"
-      cp -p ../*.{changes,deb,dsc,orig.tar.*} $targetdir
+      cp -p ../*.{changes,deb,dsc,orig.tar.*} $targetdir || exit 1
    fi
 fi
 '"
+build_status=$?
 
-msg "removing the temporary container ..."
-container_remove "$container"
+[ "$build_status" -eq 0 ] ||
+   die "the build failed inside $container (exit status: $build_status)"
+msg "the build completed successfully"

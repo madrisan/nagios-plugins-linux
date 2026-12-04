@@ -11,6 +11,12 @@
 ##### Package creation
 
  * Fix the package suffix of Rocky Linux 10 (`.el1` instead of `.el10`).
+ * Fix the package suffix of CentOS Stream (`.elr` instead of `.el9`).
+ * `multibuild.sh`: exit with an error when the build fails inside the
+   container, and always remove the container (also on errors and Ctrl-C).
+ * `multibuild.sh`: honour `--gid` and `--uid` on Alpine, and evaluate
+   `$(arch)` inside the container.
+ * Build the packages without a terminal (`docker exec` without `-t`).
 
 #### ENHANCEMENTS
 
@@ -19,6 +25,8 @@
  * Add Linux Alpine 3.24, 3.25 and drop version 3.21, 3.22
  * Add Fedora 44, 45 and drop Fedora 41, 42
  * Add Rocky Linux 10, drop Rocky Linux 8
+ * Drop CentOS Stream 8 (end of life).
+ * `multibuild.sh`: update the help message and the usage examples.
 
 ##### Test framework
 

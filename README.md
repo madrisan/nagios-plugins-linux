@@ -129,7 +129,6 @@ Command              | Distribution
 Alpine 3.23          | `make -C packages alpine-3.23`
 Alpine 3.24          | `make -C packages alpine-3.24`
 Alpine 3.25          | `make -C packages alpine-3.25`
-CentOS Stream 8      | `make -C packages centos-stream-8`
 CentOS Stream 9      | `make -C packages centos-stream-9`
 Debian 11 (Bullseye) | `make -C packages debian-bullseye`
 Debian 12 (Bookworm) | `make -C packages debian-bookworm`
