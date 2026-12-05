@@ -140,8 +140,12 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+# Docker 29 dropped the deprecated top-level .NetworkSettings.IPAddress:
+# read the address from the network(s) the container is attached to
 ipaddr="$("${docker[@]}" inspect \
-   --format '{{ .NetworkSettings.IPAddress }}' "$container")"
+   --format '{{ range .NetworkSettings.Networks }}{{ .IPAddress }} {{ end }}' \
+   "$container")"
+ipaddr="${ipaddr% }"
 
 # all the supported distributions provide /etc/os-release, for instance:
 # "alpine 3.25.0", "centos 9", "debian 13", "fedora 45", "rocky 10.0"

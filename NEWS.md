@@ -17,6 +17,7 @@
  * `multibuild.sh`: honour `--gid` and `--uid` on Alpine, and evaluate
    `$(arch)` inside the container.
  * Build the packages without a terminal (`docker exec` without `-t`).
+ * `multibuild.sh`: get the IP address of the container on Docker 29.
 
 #### ENHANCEMENTS
 
