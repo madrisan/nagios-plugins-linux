@@ -282,7 +282,9 @@ elif [ \"'$pck_format'\" = rpm ] && [ \"'$specfile'\" ]; then
       -ba ${pckname}.spec || exit 1
 
    msg \"testing the installation of the rpm packages ...\"
-   rpm --test -hiv ../RPMS/*/*.rpm || exit 1
+   # the packages built here are not signed, and rpm 6 (Fedora 44+)
+   # refuses unsigned packages by default: the digests are still checked
+   rpm --test --nosignature -hiv ../RPMS/*/*.rpm || exit 1
 
    if [ \"'$targetdir'\" ]; then
       msg \"copying the rpm packages to the target folder ...\"
