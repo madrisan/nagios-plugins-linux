@@ -147,10 +147,6 @@ On *Fedora* (and all the distributions shipping *Podman*) you can use the native
 
     sudo install dnf podman podman-docker
 
-_Note_: the previous make commands can end with a `permission denied` error if *selinux* is configured in enforcing mode.
-In this case you can temporarily disable *selinux* by executing as root the command `setenforce 0`
-(or maybe share a better solution!).
-
 ## Debian Package `nagios-plugins-contrib`
 
 The `Nagios Plugin Linux` source code has been merged with the Debian package [`nagios-plugins-contrib`](https://sources.debian.org/src/nagios-plugins-contrib/)

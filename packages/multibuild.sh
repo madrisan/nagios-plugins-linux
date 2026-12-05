@@ -96,6 +96,7 @@ IFS_save="$IFS"
 IFS=":"; set -- $usr_disk
 shared_disk_host="$(readlink -f "$1")"
 shared_disk_container="$2"
+shared_disk_mode="$3"   # optional, e.g. rw or ro
 IFS="$IFS_save"
 
 ([ "$shared_disk_host" ] && [ "$shared_disk_container" ]) ||
@@ -125,9 +126,14 @@ fi
 container="${usr_os//[:\/]/_}_$(tr -dc _A-Za-z0-9 </dev/urandom | head -c8)"
 
 msg "instantiating the container $container based on $usr_os ..."
-# "run -d" also starts the container: -t keeps its shell waiting for commands
+# "run -d" also starts the container: -t keeps its shell waiting for commands.
+# On SELinux hosts (e.g. Fedora) the container cannot read the shared folder
+# unless it is relabelled (":z") or labelling is disabled for this container:
+# do the latter, to leave the labels of the source tree untouched.
 "${docker[@]}" run -itd --name "$container" \
-   -v "$shared_disk_host:$shared_disk_container" "$usr_os" /bin/sh >/dev/null ||
+   --security-opt label=disable \
+   -v "$shared_disk_host:$shared_disk_container${shared_disk_mode:+:$shared_disk_mode}" \
+   "$usr_os" /bin/sh >/dev/null ||
    die "failed to create a new container with os $usr_os"
 
 # remove the container whenever the script exits, including when a later

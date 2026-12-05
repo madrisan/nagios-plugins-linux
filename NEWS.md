@@ -18,6 +18,8 @@
    `$(arch)` inside the container.
  * Build the packages without a terminal (`docker exec` without `-t`).
  * `multibuild.sh`: get the IP address of the container on Docker 29.
+ * `multibuild.sh`: make the shared folder readable by the container on
+   SELinux enforcing hosts (no need to run `setenforce 0` anymore).
 
 #### ENHANCEMENTS
 
