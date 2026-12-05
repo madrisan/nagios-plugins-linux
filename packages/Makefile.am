@@ -96,5 +96,5 @@ $(TARGETS_ROCKY): specfile source-archive $(DOCKER) $(MULTIBUILD_SCRIPT)
 	   --spec $(multibuilddir)/specs/$(SPECFILE) \
 	   --os $$distr --target pcks/$@
 
-EXTRA_DIST = docker-shell-helpers multibuild.sh
+EXTRA_DIST = multibuild.sh
 SUBDIRS = specs

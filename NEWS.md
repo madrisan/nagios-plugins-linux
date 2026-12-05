@@ -17,6 +17,11 @@
  * `multibuild.sh`: honour `--gid` and `--uid` on Alpine, and evaluate
    `$(arch)` inside the container.
  * Build the packages without a terminal (`docker exec` without `-t`).
+ * `multibuild.sh`: get the IP address of the container on Docker 29.
+ * `multibuild.sh`: make the shared folder readable by the container on
+   SELinux enforcing hosts (no need to run `setenforce 0` anymore).
+ * `multibuild.sh`: test the installation of the (unsigned) rpm packages
+   on Fedora 44 and later (rpm 6).
 
 #### ENHANCEMENTS
 
@@ -27,6 +32,8 @@
  * Add Rocky Linux 10, drop Rocky Linux 8
  * Drop CentOS Stream 8 (end of life).
  * `multibuild.sh`: update the help message and the usage examples.
+ * `multibuild.sh`: drop the `docker-shell-helpers` submodule and call
+   `docker` directly; detect the distribution from `/etc/os-release`.
 
 ##### Test framework
 
