@@ -10,10 +10,8 @@ die () { echo -e "$PROGNAME: error: $1" 1>&2; exit 1; }
 msg () { echo "*** info: $1"; }
 msg_debug () { echo "*** debug: $1"; }
 
-docker=(sudo docker)
-
 # run a command (or a sequence of commands) inside the build container
-container_exec () { "${docker[@]}" exec -i "$container" /bin/sh -c "$1"; }
+container_exec () { podman exec -i "$container" /bin/sh -c "$1"; }
 
 usage () {
    cat <<__EOF
@@ -25,12 +23,14 @@ Usage: $PROGNAME -o <os> -s <shared> [-d <distro>] [--spec <file>] \
 Where:
    -d|--distro : distribution name (default: no distribution set)
    -o|--os     : distribution (example: fedora:45)
-   -s|--shared : shared folder that will be mounted on the docker instance
+   -s|--shared : shared folder that will be mounted in the container
       --spec   : the specfile to be used for building the rpm packages
    -t|--target : the directory where to copy the rpm packages
    -v|--pckver : the package version
    -g|--gid    : group ID of the user 'developer' used for building the software
+                 (default: your group ID)
    -u|--uid    : user ID of the user 'developer' used for building the software
+                 (default: your user ID)
 
 Supported distributions:
    Alpine Linux, CentOS Stream, Debian, Fedora, Rocky Linux
@@ -90,6 +90,8 @@ done
 [ "$usr_specfile" ] &&
  { [ -r "$usr_specfile" ] || die "no such file: $usr_specfile"; }
 [ "$usr_pckver" ] || { usage; exit 1; }
+: "${usr_gid:=$(id -g)}"
+: "${usr_uid:=$(id -u)}"
 
 # parse the shared disk string
 IFS_save="$IFS"
@@ -122,15 +124,22 @@ if [ "$usr_targetdir" ]; then
    esac
 fi
 
-# a unique container name, e.g. fedora_45_Xq3_kd8Z
-container="${usr_os//[:\/]/_}_$(tr -dc _A-Za-z0-9 </dev/urandom | head -c8)"
+# a unique container name, e.g. fedora_45_Xq3_kd8Z (without the registry,
+# e.g. docker.io/library/fedora:45)
+container="${usr_os##*/}"
+container="${container//:/_}_$(tr -dc _A-Za-z0-9 </dev/urandom | head -c8)"
 
 msg "instantiating the container $container based on $usr_os ..."
 # "run -d" also starts the container: -t keeps its shell waiting for commands.
+# The container is rootless (no sudo is needed): root in the container is
+# your user on the host.  keep-id maps your user to the uid and gid of the
+# user 'developer' instead, so the packages it copies to the shared folder
+# belong to you; "--user root" keeps root as the user running the commands.
 # On SELinux hosts (e.g. Fedora) the container cannot read the shared folder
 # unless it is relabelled (":z") or labelling is disabled for this container:
 # do the latter, to leave the labels of the source tree untouched.
-"${docker[@]}" run -itd --name "$container" \
+podman run -itd --name "$container" \
+   --userns="keep-id:uid=$usr_uid,gid=$usr_gid" --user root \
    --security-opt label=disable \
    -v "$shared_disk_host:$shared_disk_container${shared_disk_mode:+:$shared_disk_mode}" \
    "$usr_os" /bin/sh >/dev/null ||
@@ -140,18 +149,19 @@ msg "instantiating the container $container based on $usr_os ..."
 # step dies or the user interrupts the build
 cleanup () {
    msg "removing the temporary container ..."
-   "${docker[@]}" rm -f "$container" >/dev/null
+   podman rm -f "$container" >/dev/null
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# Docker 29 dropped the deprecated top-level .NetworkSettings.IPAddress:
-# read the address from the network(s) the container is attached to
-ipaddr="$("${docker[@]}" inspect \
+# read the address from the network(s) the container is attached to:
+# rootless containers usually have no address of their own
+ipaddr="$(podman inspect \
    --format '{{ range .NetworkSettings.Networks }}{{ .IPAddress }} {{ end }}' \
    "$container")"
 ipaddr="${ipaddr% }"
+ipaddr="${ipaddr:-none}"
 
 # all the supported distributions provide /etc/os-release, for instance:
 # "alpine 3.25.0", "centos 9", "debian 13", "fedora 45", "rocky 10.0"

@@ -141,11 +141,13 @@ Rocky Linux 9        | `make -C packages rockylinux-9`
 Rocky Linux 10       | `make -C packages rockylinux-10`
 
 in the root source folder.
-The building process requires the _Docker_ software containerization platform running on your system, and an internet connection to download the Docker images of the operating systems you want to build the packages for.
+The building process requires [_Podman_](https://podman.io/), and an internet connection to download the container images of the operating systems you want to build the packages for.
+The containers are rootless: neither `sudo` nor a running daemon is needed.
 
-On *Fedora* (and all the distributions shipping *Podman*) you can use the native *Podman* pod manager along with the Docker CLI emulation script:
+Podman is installed by default on *Fedora*; on the other distributions install the `podman` package, for instance:
 
-    sudo install dnf podman podman-docker
+    sudo dnf install podman
+    sudo apt install podman
 
 ## Debian Package `nagios-plugins-contrib`
 

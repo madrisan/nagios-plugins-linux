@@ -17,7 +17,7 @@
 
 multibuilddir = $(shell pwd)
 
-DOCKER = /usr/bin/docker
+PODMAN = /usr/bin/podman
 SPECFILE = $(PACKAGE).spec
 
 # GID and UID of the user 'developer'
@@ -67,31 +67,33 @@ specfile:
 source-archive:
 	@cd $(top_builddir) && $(MAKE) $(AM_MAKEFLAGS) dist
 
-$(TARGETS_ALPINE): specfile source-archive $(DOCKER) $(MULTIBUILD_SCRIPT)
-	@distr=`echo $@ | sed s/-/:/`; \
+# the images are fully qualified, as podman may refuse short names
+# (e.g. fedora:45) when it cannot ask which registry to use
+$(TARGETS_ALPINE): specfile source-archive $(PODMAN) $(MULTIBUILD_SCRIPT)
+	@distr=docker.io/library/`echo $@ | sed s/-/:/`; \
 	$(SHELL) $(MULTIBUILD_SCRIPT) $(MULTIBUILD_OPTS) \
 	   --spec $(multibuilddir)/specs/APKBUILD \
 	   --os $$distr --target pcks/$@
 
-$(TARGETS_CENTOS_STREAM): specfile source-archive $(DOCKER) $(MULTIBUILD_SCRIPT)
+$(TARGETS_CENTOS_STREAM): specfile source-archive $(PODMAN) $(MULTIBUILD_SCRIPT)
 	@distr=`echo $@ | sed s/centos-stream-//\;s~^~docker.io/tgagor/centos:stream~`; \
 	$(SHELL) $(MULTIBUILD_SCRIPT) $(MULTIBUILD_OPTS) \
 	   --spec $(multibuilddir)/specs/$(SPECFILE) \
 	   --os $$distr --target pcks/$@
 
-$(TARGETS_DEBIAN): source-archive $(DOCKER) $(MULTIBUILD_SCRIPT)
-	@distr=`echo $@ | sed s/-/:/`-slim; \
+$(TARGETS_DEBIAN): source-archive $(PODMAN) $(MULTIBUILD_SCRIPT)
+	@distr=docker.io/library/`echo $@ | sed s/-/:/`-slim; \
 	$(SHELL) $(MULTIBUILD_SCRIPT) $(MULTIBUILD_OPTS) \
 	   --os $$distr --target pcks/$@
 
-$(TARGETS_FEDORA): specfile source-archive $(DOCKER) $(MULTIBUILD_SCRIPT)
-	@distr=`echo $@ | sed s/-/:/`; \
+$(TARGETS_FEDORA): specfile source-archive $(PODMAN) $(MULTIBUILD_SCRIPT)
+	@distr=docker.io/library/`echo $@ | sed s/-/:/`; \
 	$(SHELL) $(MULTIBUILD_SCRIPT) $(MULTIBUILD_OPTS) \
 	   --spec $(multibuilddir)/specs/$(SPECFILE) \
 	   --os $$distr --target pcks/$@
 
-$(TARGETS_ROCKY): specfile source-archive $(DOCKER) $(MULTIBUILD_SCRIPT)
-	@distr=`echo $@ | sed s/-/:/`; \
+$(TARGETS_ROCKY): specfile source-archive $(PODMAN) $(MULTIBUILD_SCRIPT)
+	@distr=docker.io/library/`echo $@ | sed s/-/:/`; \
 	$(SHELL) $(MULTIBUILD_SCRIPT) $(MULTIBUILD_OPTS) \
 	   --spec $(multibuilddir)/specs/$(SPECFILE) \
 	   --os $$distr --target pcks/$@

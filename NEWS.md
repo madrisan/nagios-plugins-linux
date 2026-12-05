@@ -34,6 +34,8 @@
  * `multibuild.sh`: update the help message and the usage examples.
  * `multibuild.sh`: drop the `docker-shell-helpers` submodule and call
    `docker` directly; detect the distribution from `/etc/os-release`.
+ * Build the packages with rootless Podman instead of Docker: `sudo` and
+   a running daemon are no longer needed.
 
 ##### Test framework
 
