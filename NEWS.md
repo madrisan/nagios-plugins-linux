@@ -28,7 +28,7 @@
 ##### Package creation
 
  * Add Linux Alpine 3.24, 3.25 and drop version 3.21, 3.22
- * Add Fedora 44, 45 and drop Fedora 41, 42
+ * Add Fedora 44, 45 and drop Fedora 41, 42, 43
  * Add Rocky Linux 10, drop Rocky Linux 8
  * Drop CentOS Stream 8 (end of life).
  * `multibuild.sh`: update the help message and the usage examples.
