@@ -133,7 +133,6 @@ CentOS Stream 9      | `make -C packages centos-stream-9`
 Debian 11 (Bullseye) | `make -C packages debian-bullseye`
 Debian 12 (Bookworm) | `make -C packages debian-bookworm`
 Debian 13 (Trixie)   | `make -C packages debian-trixie`
-Fedora 43            | `make -C packages fedora-43`
 Fedora 44            | `make -C packages fedora-44`
 Fedora 45            | `make -C packages fedora-45`
 Fedora Rawhide       | `make -C packages fedora-rawhide`

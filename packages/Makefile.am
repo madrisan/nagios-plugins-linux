@@ -50,7 +50,7 @@ debian-13: debian-trixie
 debian-latest: debian-trixie
 
 TARGETS_FEDORA = \
-	fedora-43 fedora-44 fedora-45 \
+	fedora-44 fedora-45 \
 	fedora-rawhide
 fedora-latest: fedora-45
 
